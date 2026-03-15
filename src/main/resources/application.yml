@@ -1,0 +1,101 @@
+# ---------------------------------------------------------------
+# Base configuration — shared across all profiles.
+# Profile-specific files (application-{profile}.yml) override
+# or extend these values. Active profile is set via:
+#   -Dspring.profiles.active=local|dev|stg|uat|production
+# or the env var SPRING_PROFILES_ACTIVE.
+# ---------------------------------------------------------------
+
+spring:
+  application:
+    name: sugarfit-template
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${SERVER_PORT:8080}
+  tomcat:
+    connection-timeout: 5000
+    threads:
+      max: 200
+      min-spare: 20
+    max-connections: 10000
+    accept-count: 100
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: "@project.name@"
+    version: "@project.version@"
+    description: "@project.description@"
+
+security:
+  jwt:
+    enabled: ${JWT_ENABLED:false}
+    secret: ${JWT_SECRET:sugarfit-default-secret-key-must-be-at-least-256-bits-long-for-HS256}
+    expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+
+# CLOSED: normal operation; OPEN: short-circuits to fallback; HALF-OPEN: probes recovery
+resilience4j:
+  circuitbreaker:
+    instances:
+      exampleService:
+        register-health-indicator: true
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        wait-duration-in-open-state: 30s
+        failure-rate-threshold: 50
+        slow-call-rate-threshold: 80
+        slow-call-duration-threshold: 2s
+  timelimiter:
+    instances:
+      exampleService:
+        timeout-duration: 3s
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{requestId}] %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{requestId}] %logger{36} - %msg%n"
+  file:
+    name: logs/sugarfit-template.log
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method

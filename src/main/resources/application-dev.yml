@@ -1,0 +1,42 @@
+# ---------------------------------------------------------------
+# DEV profile — shared development server, real MySQL.
+# Full debug logging, JWT off, Actuator fully open.
+# ---------------------------------------------------------------
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/sugarfit_dev?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:sugarfit}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 2
+      maximum-pool-size: 10
+      pool-name: SugarfitDevPool
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  flyway:
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.sugarfit.template: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+security:
+  jwt:
+    enabled: false
